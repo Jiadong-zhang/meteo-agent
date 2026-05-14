@@ -48,6 +48,38 @@ textarea {
   background: rgba(255, 255, 255, 0.92);
 }
 
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.language-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.language-switch a {
+  min-width: 42px;
+  padding: 5px 8px;
+  border-radius: 6px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 800;
+  text-align: center;
+  text-decoration: none;
+}
+
+.language-switch a.active {
+  color: white;
+  background: var(--teal);
+}
+
 .brand {
   display: flex;
   align-items: center;

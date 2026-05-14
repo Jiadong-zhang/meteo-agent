@@ -1,3 +1,6 @@
+const urlLanguage = new URLSearchParams(window.location.search).get("lang");
+const initialLanguage = urlLanguage === "zh" ? "zh" : "en";
+
 const state = {
   latest: null,
   autoFollow: false,
@@ -9,10 +12,13 @@ const state = {
   stepAnswers: {},
   stepQuestions: {},
   stepCorrections: {},
+  lang: initialLanguage,
 };
 
 const els = {
+  brandSubtitle: document.getElementById("brandSubtitle"),
   healthStatus: document.getElementById("healthStatus"),
+  traceTitle: document.getElementById("traceTitle"),
   queryForm: document.getElementById("queryForm"),
   queryInput: document.getElementById("queryInput"),
   tokenInput: document.getElementById("tokenInput"),
@@ -24,6 +30,11 @@ const els = {
   trustEnvProxy: document.getElementById("trustEnvProxy"),
   runButton: document.getElementById("runButton"),
   loadLatest: document.getElementById("loadLatest"),
+  langEnLink: document.getElementById("langEnLink"),
+  langZhLink: document.getElementById("langZhLink"),
+  llmLabel: document.getElementById("llmLabel"),
+  researchLabel: document.getElementById("researchLabel"),
+  proxyLabel: document.getElementById("proxyLabel"),
   traceList: document.getElementById("traceList"),
   traceDetail: document.getElementById("traceDetail"),
   report: document.getElementById("report"),
@@ -33,8 +44,155 @@ const els = {
   chartsPanel: document.getElementById("chartsPanel"),
 };
 
+const translations = {
+  en: {
+    brandSubtitle: "Meteorological data discovery and processing workflow",
+    loadLatestTitle: "Load latest run",
+    resizeTrace: "Resize Trace column",
+    resizeEvidence: "Resize evidence panel",
+    traceTitle: "Trace",
+    traceEmpty: "Click an agent to inspect its output.",
+    querySample: "I want to do station-to-grid precipitation assimilation over North China and generate Python code and charts.",
+    tokenPlaceholder: "LLM token, used only for this request",
+    openalexPlaceholder: "OpenAlex API key, optional",
+    crossrefPlaceholder: "Crossref polite email, e.g. researcher@example.com",
+    semanticPlaceholder: "Semantic Scholar API key, optional",
+    useProxy: "Use env proxy",
+    runWorkflow: "Run workflow",
+    running: "Running",
+    rerunning: "Re-running",
+    readyTitle: "Ready",
+    readyText: "Enter a meteorological research task and run the workflow.",
+    fullOutputJson: "Full output JSON",
+    askThisStep: "Ask this step",
+    askPlaceholder: "For example: why did this step choose this dataset, and how will its output be used downstream?",
+    askButton: "Ask",
+    askEmpty: "This sub-session explains only the selected step and does not affect the running workflow.",
+    askMissing: "Enter a question about this step first.",
+    askRunning: "Answering from this step trace...",
+    correctFromStep: "Correct and rerun from this step",
+    correctPlaceholder: "For example: do not prioritize ERA5 here; prefer station observations and CMADaaS first, then use ERA5 as fallback.",
+    correctButton: "Interrupt and rerun from here",
+    correctHintReady: "The workflow will preserve upstream trace and rerun from this agent.",
+    correctHintDisabled: "Only completed or failed agents can be used as correction checkpoints.",
+    taskDecomposition: "Task Decomposition and Routing",
+    analyzingTask: "Analyzing this specific question",
+    decomposerRunning: "Identifying task type, variables, region, temporal scale, and routing to suitable agents.",
+    taskType: "Task type",
+    researchIntent: "Research intents",
+    variables: "Variables",
+    regionTime: "Region / time",
+    targetOutputs: "Target outputs",
+    methodHints: "Processing hints",
+    routeOrder: "Route order",
+    input: "Input",
+    output: "Output",
+    unspecifiedRegion: "unspecified region",
+    unspecifiedTime: "unspecified time",
+    unidentified: "unidentified",
+    noDatasets: "No datasets yet.",
+    noPapers: "No papers yet.",
+    chartPending: "Chart will appear after CodeAgent finishes.",
+    codeRunning: "CodeAgent is running the processing demo.",
+    datasetRunning: "DatasetSearch is validating dataset hints and searching sources.",
+    deepResearchRunning: "DeepResearch is running.",
+    deepResearchNotRun: "DeepResearch has not run, or literature APIs are not reachable.",
+    noReport: "No report yet.",
+    humanCorrection: "Human correction",
+  },
+  zh: {
+    brandSubtitle: "气象数据发现与处理工作流",
+    loadLatestTitle: "加载最近一次运行",
+    resizeTrace: "拖拽调整 Trace 宽度",
+    resizeEvidence: "拖拽调整右侧面板宽度",
+    traceTitle: "Trace",
+    traceEmpty: "点击一个 agent 查看完整输出。",
+    querySample: "我想做华北降水站点转栅格同化，并生成 Python 代码和图。",
+    tokenPlaceholder: "LLM token，只用于本次请求，不保存",
+    openalexPlaceholder: "OpenAlex API key，可选，只用于本次请求",
+    crossrefPlaceholder: "Crossref polite email，例如 researcher@example.com",
+    semanticPlaceholder: "Semantic Scholar API key，可选",
+    useProxy: "使用环境代理",
+    runWorkflow: "运行工作流",
+    running: "运行中",
+    rerunning: "重新运行中",
+    readyTitle: "就绪",
+    readyText: "输入气象研究任务后运行工作流。",
+    fullOutputJson: "完整输出 JSON",
+    askThisStep: "问这一步",
+    askPlaceholder: "例如：这一步为什么这么选数据？它的输出会怎么传给后续？",
+    askButton: "插话提问",
+    askEmpty: "这个 sub-session 只解释当前 step，不会影响正在运行的主流程。",
+    askMissing: "先输入你想问这一步的问题。",
+    askRunning: "正在基于这个 step 的 trace 回答...",
+    correctFromStep: "从这一步纠偏重跑",
+    correctPlaceholder: "例如：这里不要优先 ERA5，改成优先中国站点数据和 CMADaaS；如果没有权限再给 ERA5 作为替代。",
+    correctButton: "打断并从这里重跑",
+    correctHintReady: "会保留这个 agent 之前的 trace，并从当前 agent 开始重新生成后续。",
+    correctHintDisabled: "只有已经完成或失败的 agent 可以作为纠偏起点。",
+    taskDecomposition: "任务分解与路由",
+    analyzingTask: "正在分析这个具体问题",
+    decomposerRunning: "正在识别任务类型、变量、区域、时间尺度，并准备路由到合适的 agent。",
+    taskType: "任务类型",
+    researchIntent: "研究意图",
+    variables: "变量",
+    regionTime: "区域 / 时段",
+    targetOutputs: "目标输出",
+    methodHints: "处理方法线索",
+    routeOrder: "路由顺序",
+    input: "输入",
+    output: "输出",
+    unspecifiedRegion: "未指定区域",
+    unspecifiedTime: "未指定时段",
+    unidentified: "未识别",
+    noDatasets: "暂无数据源。",
+    noPapers: "暂无文献。",
+    chartPending: "CodeAgent 完成后会显示图表。",
+    codeRunning: "CodeAgent 正在运行处理示例。",
+    datasetRunning: "DatasetSearch 正在验证数据线索和检索数据源。",
+    deepResearchRunning: "DeepResearch 正在运行。",
+    deepResearchNotRun: "DeepResearch 未运行，或当前网络无法访问文献 API。",
+    noReport: "暂无报告。",
+    humanCorrection: "人工纠偏",
+  },
+};
+
+function t(key) {
+  return translations[state.lang]?.[key] || translations.en[key] || key;
+}
+
 function clamp(value, min, max) {
   return Math.min(Math.max(value, min), max);
+}
+
+function setText(element, value) {
+  if (element) element.textContent = value;
+}
+
+function setPlaceholder(element, value) {
+  if (element) element.setAttribute("placeholder", value);
+}
+
+function applyLanguage() {
+  document.documentElement.lang = state.lang === "zh" ? "zh-CN" : "en";
+  els.langEnLink?.classList.toggle("active", state.lang === "en");
+  els.langZhLink?.classList.toggle("active", state.lang === "zh");
+  setText(els.brandSubtitle, t("brandSubtitle"));
+  setText(els.traceTitle, t("traceTitle"));
+  setText(els.proxyLabel, t("useProxy"));
+  setText(els.runButton, t("runWorkflow"));
+  if (els.loadLatest) els.loadLatest.title = t("loadLatestTitle");
+  document.querySelector('[data-resizer="trace"]')?.setAttribute("title", t("resizeTrace"));
+  document.querySelector('[data-resizer="evidence"]')?.setAttribute("title", t("resizeEvidence"));
+  setPlaceholder(els.tokenInput, t("tokenPlaceholder"));
+  setPlaceholder(els.openalexKeyInput, t("openalexPlaceholder"));
+  setPlaceholder(els.crossrefMailtoInput, t("crossrefPlaceholder"));
+  setPlaceholder(els.semanticScholarKeyInput, t("semanticPlaceholder"));
+  if (!state.latest) {
+    els.queryInput.value = t("querySample");
+    els.report.innerHTML = `<h2>${escapeHtml(t("readyTitle"))}</h2><p>${escapeHtml(t("readyText"))}</p>`;
+    els.traceDetail.innerHTML = `<p class="empty">${escapeHtml(t("traceEmpty"))}</p>`;
+  }
 }
 
 function setColumnWidth(name, value) {
@@ -931,7 +1089,7 @@ async function startWorkflowStream(body, options = {}) {
     state.tracePinned = false;
   }
   els.runButton.disabled = true;
-  els.runButton.textContent = options.isCorrection ? "Re-running" : "Running";
+  els.runButton.textContent = options.isCorrection ? t("rerunning") : t("running");
   renderAll(
     options.initialData || {
       user_query: body.query,
@@ -964,7 +1122,7 @@ async function startWorkflowStream(body, options = {}) {
       state.autoFollow = false;
       state.activeController = null;
       els.runButton.disabled = false;
-      els.runButton.textContent = "Run workflow";
+      els.runButton.textContent = t("runWorkflow");
     }
   }
 }
@@ -988,6 +1146,315 @@ async function loadLatest() {
   }
 }
 
+const translatedLabels = {
+  en: {
+    assimilation: "assimilation / station-to-grid",
+    downscaling: "downscaling",
+    model_selection: "multi-model dataset selection",
+    extreme_distribution: "extremes / Gamma / skewed distribution",
+    bias_correction: "forecast bias correction",
+    general: "general meteorological data processing",
+    literature_review: "literature review",
+    dataset_discovery: "dataset discovery",
+    processing_plan: "processing plan",
+    code_execution: "code execution",
+    precipitation: "precipitation",
+    temperature: "temperature",
+    wind: "wind",
+    humidity: "humidity",
+    radiation: "radiation",
+    "forecast product": "forecast product",
+    "bias-corrected field": "bias-corrected field",
+    "gridded field": "gridded field",
+    "figures/charts": "figures/charts",
+    "evaluation metrics": "evaluation metrics",
+  },
+  zh: {
+    assimilation: "同化 / 站点转格点",
+    downscaling: "降尺度",
+    model_selection: "多模式数据选择",
+    extreme_distribution: "极值 / Gamma / 偏态处理",
+    bias_correction: "预报订正",
+    general: "综合气象数据处理",
+    literature_review: "文献调研",
+    dataset_discovery: "数据发现",
+    processing_plan: "处理方案",
+    code_execution: "代码执行",
+    precipitation: "降水",
+    temperature: "气温",
+    wind: "风场",
+    humidity: "湿度",
+    radiation: "辐射",
+    "forecast product": "预报产品",
+    "bias-corrected field": "订正后场",
+    "gridded field": "栅格场",
+    "figures/charts": "图表",
+    "evaluation metrics": "评估指标",
+  },
+};
+
+const translatedAgentActions = {
+  en: {
+    DecomposerAgent: "Identify task type, intent, variables, region, temporal scale, and downstream agent routing.",
+    ForumAnalysisAgent: "Use the QA benchmark to add real user pain points and task constraints.",
+    DeepResearchAgent: "Generate literature queries, screen relevant papers, extract input/output/data/method, and summarize cross-paper patterns.",
+    DatasetSearchAgent: "Validate mentioned datasets and search for download portals, source websites, or manual access paths.",
+    ProcessingPlannerAgent: "Turn dataset and paper evidence into quality control, interpolation, assimilation, distribution diagnostics, and evaluation steps.",
+    CodeAgent: "Run or generate a Python demo and output processing metrics, code, and charts.",
+    ReportAgent: "Summarize trace, papers, data sources, processing advice, code, and figures.",
+  },
+  zh: {
+    DecomposerAgent: "识别任务类型、研究意图、变量、区域、时间尺度，并生成后续 agent 路由。",
+    ForumAnalysisAgent: "对照论坛 QA benchmark，补充真实用户常见痛点和任务约束。",
+    DeepResearchAgent: "生成文献检索 query，筛选主题相关论文，抽取 input / output / data / method，并总结跨论文规律。",
+    DatasetSearchAgent: "验证论文和任务中提到的数据源，联网搜索可下载入口、数据网站和人工获取路径。",
+    ProcessingPlannerAgent: "把数据源和论文规律转成质控、插值、同化、偏态处理与评估指标方案。",
+    CodeAgent: "运行或生成 Python demo，输出同化/处理指标、代码和图表。",
+    ReportAgent: "汇总 trace、文献、数据源、处理建议、代码和图表，形成最终报告。",
+  },
+};
+
+function humanLabel(value) {
+  const text = String(value ?? "").trim();
+  if (!text) return "";
+  return translatedLabels[state.lang]?.[text] || text.replaceAll("_", " ");
+}
+
+function joinLabels(value, separator = state.lang === "zh" ? "、" : ", ", fallback = t("unidentified")) {
+  const labels = toArray(value).map(humanLabel).filter(Boolean);
+  return labels.length ? labels.join(separator) : fallback;
+}
+
+function renderTaskCard(task, index) {
+  const agent = task.agent || `Agent ${index + 1}`;
+  const action = translatedAgentActions[state.lang]?.[agent] || task.task || task.description || "Run this subtask.";
+  const inputs = joinLabels(task.inputs, " / ", state.lang === "zh" ? "上一步输出" : "previous output");
+  const outputs = joinLabels(task.outputs, " / ", state.lang === "zh" ? "下游可用结果" : "downstream result");
+  return `
+    <li class="decomp-task">
+      <div class="task-order">${escapeHtml(index + 1)}</div>
+      <div>
+        <h3>${escapeHtml(agent)}</h3>
+        <p>${escapeHtml(action)}</p>
+        <div class="task-meta">
+          <span>${escapeHtml(t("input"))}: ${escapeHtml(inputs)}</span>
+          <span>${escapeHtml(t("output"))}: ${escapeHtml(outputs)}</span>
+        </div>
+      </div>
+    </li>
+  `;
+}
+
+function renderDecompositionReport(data) {
+  const trace = findTrace(data, "DecomposerAgent");
+  if (!trace) return "";
+  const output = trace.output || {};
+  if (traceStatus(trace) === "running") {
+    return `
+      <section class="decomposition-report">
+        <div class="report-eyebrow">Step 1 · DecomposerAgent</div>
+        <h2>${escapeHtml(t("analyzingTask"))}</h2>
+        <p>${escapeHtml(output.message || t("decomposerRunning"))}</p>
+      </section>
+    `;
+  }
+  if (!output || typeof output !== "object") return "";
+
+  const requirements = output.query_requirements || {};
+  const runOrder = toArray(output.run_order || output.required_agents);
+  const tasks = toArray(output.agent_tasks || output.tasks).filter((task) => task && typeof task === "object");
+  const downstreamTasks = tasks.filter((task) => task.agent !== "DecomposerAgent");
+  const routingText = runOrder.length ? runOrder.join(" → ") : downstreamTasks.map((task) => task.agent).join(" → ");
+  return `
+    <section class="decomposition-report">
+      <div class="report-eyebrow">Step 1 · DecomposerAgent</div>
+      <h2>${escapeHtml(t("taskDecomposition"))}</h2>
+      <p class="decomp-query">${escapeHtml(data.user_query || "")}</p>
+      <div class="decomp-grid">
+        <div>
+          <span class="field-label">${escapeHtml(t("taskType"))}</span>
+          <strong>${escapeHtml(humanLabel(output.task_type || requirements.task_type || "general"))}</strong>
+        </div>
+        <div>
+          <span class="field-label">${escapeHtml(t("researchIntent"))}</span>
+          <strong>${escapeHtml(joinLabels(requirements.intents))}</strong>
+        </div>
+        <div>
+          <span class="field-label">${escapeHtml(t("variables"))}</span>
+          <strong>${escapeHtml(joinLabels(output.variables || requirements.variables))}</strong>
+        </div>
+        <div>
+          <span class="field-label">${escapeHtml(t("regionTime"))}</span>
+          <strong>${escapeHtml(`${joinLabels(requirements.regions, ", ", t("unspecifiedRegion"))}; ${joinLabels(requirements.temporal_scales, ", ", t("unspecifiedTime"))}`)}</strong>
+        </div>
+        <div>
+          <span class="field-label">${escapeHtml(t("targetOutputs"))}</span>
+          <strong>${escapeHtml(joinLabels(requirements.target_outputs))}</strong>
+        </div>
+        <div>
+          <span class="field-label">${escapeHtml(t("methodHints"))}</span>
+          <strong>${escapeHtml(joinLabels(requirements.methods))}</strong>
+        </div>
+      </div>
+      <div class="routing-line">
+        <span>${escapeHtml(t("routeOrder"))}</span>
+        <strong>${escapeHtml(routingText || "pending")}</strong>
+      </div>
+      ${downstreamTasks.length ? `<ol class="decomp-tasks">${downstreamTasks.map(renderTaskCard).join("")}</ol>` : ""}
+    </section>
+  `;
+}
+
+function renderProgressReport(data) {
+  const running = (data.traces || []).find((trace) => traceStatus(trace) === "running");
+  if (!running) return "";
+  return `
+    <section class="progress-report">
+      <div class="report-eyebrow">${escapeHtml(t("running"))}</div>
+      <h2>${escapeHtml(running.agent)}</h2>
+      <p>${escapeHtml(running.output?.message || "Agent is running.")}</p>
+    </section>
+  `;
+}
+
+function renderTraceDetail(data) {
+  const traces = data.traces || [];
+  if (!traces.length) {
+    els.traceDetail.innerHTML = `<p class="empty">${escapeHtml(t("traceEmpty"))}</p>`;
+    return;
+  }
+  const selectedIndex =
+    state.selectedTraceIndex !== null && traces[state.selectedTraceIndex] ? state.selectedTraceIndex : traces.length - 1;
+  const trace = traces[selectedIndex];
+  const status = traceStatus(trace);
+  const key = traceKey(trace, selectedIndex);
+  const answer = state.stepAnswers[key] || "";
+  const questionDraft = state.stepQuestions[key] || "";
+  const correctionDraft = state.stepCorrections[key] || "";
+  const canCorrect = status === "done" || status === "error";
+  state.selectedTraceIndex = selectedIndex;
+  els.traceDetail.innerHTML = `
+    <div class="detail-head">
+      <h3>${escapeHtml(trace.agent)}</h3>
+      <span class="trace-badge">${escapeHtml(status)}</span>
+    </div>
+    <p class="detail-action">${escapeHtml(trace.action)}</p>
+    ${traceSummary(trace)}
+    <div class="step-tools">
+      <label class="step-label" for="stepQuestion">${escapeHtml(t("askThisStep"))}</label>
+      <textarea id="stepQuestion" class="step-textarea" rows="3" placeholder="${escapeHtml(t("askPlaceholder"))}">${escapeHtml(questionDraft)}</textarea>
+      <div class="step-actions">
+        <button class="secondary-button" type="button" id="askStepButton">${escapeHtml(t("askButton"))}</button>
+      </div>
+      <div class="step-answer" id="stepAnswer">${answer ? markdownLite(answer) : `<p class="empty">${escapeHtml(t("askEmpty"))}</p>`}</div>
+    </div>
+    <div class="step-tools correction-tools">
+      <label class="step-label" for="correctionInstruction">${escapeHtml(t("correctFromStep"))}</label>
+      <textarea id="correctionInstruction" class="step-textarea" rows="3" placeholder="${escapeHtml(t("correctPlaceholder"))}">${escapeHtml(correctionDraft)}</textarea>
+      <div class="step-actions">
+        <button class="danger-button" type="button" id="correctStepButton" ${canCorrect ? "" : "disabled"}>${escapeHtml(t("correctButton"))}</button>
+      </div>
+      <p class="step-hint">${escapeHtml(canCorrect ? t("correctHintReady") : t("correctHintDisabled"))}</p>
+    </div>
+    <details class="raw-output">
+      <summary>${escapeHtml(t("fullOutputJson"))}</summary>
+      <pre><code>${escapeHtml(compactJson(trace.output))}</code></pre>
+    </details>
+  `;
+  bindTraceDetailActions(data, trace, selectedIndex, key);
+}
+
+function renderTrace(data) {
+  const traces = data.traces || [];
+  els.traceList.innerHTML = traces
+    .map((trace, index) => {
+      const status = traceStatus(trace);
+      const active = index === state.selectedTraceIndex ? "active" : "";
+      const label = status === "running" ? "running" : status === "error" ? "error" : status === "superseded" ? "old" : "done";
+      return `
+        <li class="trace-item ${status} ${active}">
+          <button class="trace-button" type="button" data-index="${index}">
+            <div class="trace-head">
+              <div class="trace-agent">${index + 1}. ${escapeHtml(trace.agent)}</div>
+              <span class="trace-badge">${escapeHtml(label)}</span>
+            </div>
+            <div class="trace-action">${escapeHtml(trace.action)}</div>
+            <div class="trace-output">${escapeHtml(shortOutput(trace.output))}</div>
+          </button>
+        </li>
+      `;
+    })
+    .join("");
+  els.traceList.querySelectorAll(".trace-button").forEach((button) => {
+    button.addEventListener("click", () => {
+      state.selectedTraceIndex = Number(button.dataset.index);
+      state.tracePinned = true;
+      renderTrace(state.latest || data);
+      renderTraceDetail(state.latest || data);
+    });
+  });
+}
+
+function bindTraceDetailActions(data, trace, selectedIndex, key) {
+  const askButton = document.getElementById("askStepButton");
+  const correctButton = document.getElementById("correctStepButton");
+  const questionInput = document.getElementById("stepQuestion");
+  const answerBox = document.getElementById("stepAnswer");
+  const correctionInput = document.getElementById("correctionInstruction");
+
+  questionInput?.addEventListener("input", () => {
+    state.stepQuestions[key] = questionInput.value;
+  });
+  correctionInput?.addEventListener("input", () => {
+    state.stepCorrections[key] = correctionInput.value;
+  });
+
+  askButton?.addEventListener("click", async () => {
+    const question = questionInput.value.trim();
+    if (!question) {
+      answerBox.innerHTML = `<p class="empty">${escapeHtml(t("askMissing"))}</p>`;
+      return;
+    }
+    askButton.disabled = true;
+    answerBox.innerHTML = `<p class="empty">${escapeHtml(t("askRunning"))}</p>`;
+    try {
+      const response = await fetch("/api/agent-step/ask", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          query: data.user_query || els.queryInput.value,
+          question,
+          trace,
+          upstream_traces: (data.traces || []).slice(0, selectedIndex),
+          use_llm: els.useLlm.checked,
+          llm_token: els.tokenInput.value.trim(),
+          trust_env_proxy: els.trustEnvProxy.checked,
+        }),
+      });
+      if (!response.ok) {
+        const error = await response.json().catch(() => ({}));
+        throw new Error(error.detail || "Step question failed");
+      }
+      const result = await response.json();
+      state.stepAnswers[key] = result.answer || "";
+      answerBox.innerHTML = markdownLite(state.stepAnswers[key]);
+    } catch (error) {
+      answerBox.innerHTML = `<p class="empty">Error: ${escapeHtml(error.message)}</p>`;
+    } finally {
+      askButton.disabled = false;
+    }
+  });
+
+  correctButton?.addEventListener("click", async () => {
+    const instruction = correctionInput.value.trim();
+    if (!instruction) {
+      correctionInput.focus();
+      return;
+    }
+    await restartFromTrace(data, trace, selectedIndex, instruction);
+  });
+}
+
 document.querySelectorAll(".tab").forEach((button) => {
   button.addEventListener("click", () => {
     state.autoFollow = false;
@@ -997,6 +1464,7 @@ document.querySelectorAll(".tab").forEach((button) => {
 
 els.queryForm.addEventListener("submit", runWorkflow);
 els.loadLatest.addEventListener("click", loadLatest);
+applyLanguage();
 initColumnResizers();
 checkHealth();
 loadLatest();
