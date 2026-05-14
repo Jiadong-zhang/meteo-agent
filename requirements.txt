@@ -1,0 +1,9 @@
+beautifulsoup4>=4.12
+fastapi>=0.136
+matplotlib>=3.8
+numpy>=1.26
+openai>=1.0
+pandas>=2.0
+requests>=2.31
+uvicorn>=0.46
+xarray>=2024.1

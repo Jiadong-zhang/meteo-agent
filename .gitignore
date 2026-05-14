@@ -1,0 +1,33 @@
+# Local secrets and machine-specific config
+.env
+.env.*
+!.env.example
+
+# Python cache / virtual environments
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+
+# Runtime outputs, logs, and generated artifacts
+outputs/
+*.log
+*.err.log
+
+# Large/generated deliverables that may contain personal metadata
+deliverables/*.docx
+deliverables/*.pptx
+deliverables/docx_render/
+deliverables/report_assets/
+deliverables/presentation_workspace/node_modules/
+deliverables/presentation_workspace/output/
+deliverables/presentation_workspace/scratch/
+
+# OS/editor metadata
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

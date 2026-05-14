@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>MeteoAgent</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-mark">M</div>
+          <div>
+            <h1>MeteoAgent</h1>
+            <p>气象数据发现与处理工作流</p>
+          </div>
+        </div>
+        <div class="status" id="healthStatus">checking</div>
+      </header>
+
+      <main class="workspace">
+        <aside class="trace-pane">
+          <div class="pane-head">
+            <h2>Trace</h2>
+            <button class="icon-button" id="loadLatest" title="加载最近一次运行">↻</button>
+          </div>
+          <ol class="trace-list" id="traceList"></ol>
+          <section class="trace-detail" id="traceDetail">
+            <p class="empty">点击一个 agent 查看完整输出。</p>
+          </section>
+        </aside>
+
+        <div class="column-resizer" data-resizer="trace" title="拖拽调整 Trace 宽度"></div>
+
+        <section class="report-pane">
+          <form class="query-box" id="queryForm">
+            <textarea id="queryInput" rows="3">我想做华北区域降水预报订正：先选择 ERA5/GFS/站点数据，再把站点降水转成栅格，并做轻量同化和 Gamma 分布诊断。</textarea>
+            <input
+              class="token-input"
+              id="tokenInput"
+              type="password"
+              autocomplete="off"
+              placeholder="LLM token，只用于本次请求，不保存"
+            />
+            <div class="research-keys">
+              <input
+                class="token-input"
+                id="openalexKeyInput"
+                type="password"
+                autocomplete="off"
+                placeholder="OpenAlex API key，可选，只用于本次请求"
+              />
+              <input
+                class="token-input"
+                id="crossrefMailtoInput"
+                type="email"
+                placeholder="Crossref polite email, e.g. researcher@example.com"
+              />
+              <input
+                class="token-input"
+                id="semanticScholarKeyInput"
+                type="password"
+                autocomplete="off"
+                placeholder="Semantic Scholar API key，可选"
+              />
+            </div>
+            <div class="query-actions">
+              <div class="toggles">
+                <label class="toggle">
+                  <input type="checkbox" id="useLlm" checked />
+                  <span>LLM</span>
+                </label>
+                <label class="toggle">
+                  <input type="checkbox" id="enableResearch" checked />
+                  <span>DeepResearch</span>
+                </label>
+                <label class="toggle">
+                  <input type="checkbox" id="trustEnvProxy" />
+                  <span>Use env proxy</span>
+                </label>
+              </div>
+              <button type="submit" id="runButton">Run workflow</button>
+            </div>
+          </form>
+
+          <article class="report" id="report">
+            <h2>Ready</h2>
+            <p>输入气象研究任务后运行工作流。</p>
+          </article>
+        </section>
+
+        <div class="column-resizer" data-resizer="evidence" title="拖拽调整右侧面板宽度"></div>
+
+        <aside class="evidence-pane">
+          <div class="tabs" role="tablist">
+            <button class="tab active" data-tab="datasets">Datasets</button>
+            <button class="tab" data-tab="papers">Papers</button>
+            <button class="tab" data-tab="code">Code</button>
+            <button class="tab" data-tab="charts">Charts</button>
+          </div>
+          <section class="tab-panel active" id="datasetsPanel"></section>
+          <section class="tab-panel" id="papersPanel"></section>
+          <section class="tab-panel" id="codePanel"></section>
+          <section class="tab-panel" id="chartsPanel"></section>
+        </aside>
+      </main>
+    </div>
+    <script src="/app.js"></script>
+  </body>
+</html>

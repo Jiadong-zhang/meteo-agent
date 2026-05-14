@@ -1,0 +1,83 @@
+[
+  {
+    "name": "ERA5 Reanalysis",
+    "provider": "ECMWF / Copernicus Climate Data Store",
+    "variables": ["temperature", "precipitation", "wind", "humidity", "pressure"],
+    "spatial_resolution": "0.25 degree",
+    "temporal_resolution": "hourly",
+    "best_for": ["reanalysis", "downscaling", "extreme analysis", "data assimilation background"],
+    "access": "CDS API",
+    "notes": "通用再分析背景场，适合降尺度、同化背景场、极端天气统计。"
+  },
+  {
+    "name": "GFS Forecast",
+    "provider": "NOAA / NCEP",
+    "variables": ["temperature", "precipitation", "wind", "pressure", "geopotential"],
+    "spatial_resolution": "0.25 degree or coarser",
+    "temporal_resolution": "forecast cycles",
+    "best_for": ["weather forecast", "model comparison", "short range forecast"],
+    "access": "NOAA NOMADS / AWS Open Data",
+    "notes": "适合天气预报、多模式对比、短期预报场处理。"
+  },
+  {
+    "name": "CMIP6",
+    "provider": "ESGF",
+    "variables": ["temperature", "precipitation", "radiation", "wind"],
+    "spatial_resolution": "model dependent",
+    "temporal_resolution": "daily/monthly",
+    "best_for": ["climate projection", "model ensemble", "climate change"],
+    "access": "ESGF nodes",
+    "notes": "适合气候变化、多模式集合、未来情景分析。"
+  },
+  {
+    "name": "NASA POWER",
+    "provider": "NASA",
+    "variables": ["temperature", "precipitation", "radiation", "wind", "humidity"],
+    "spatial_resolution": "0.5 degree typical",
+    "temporal_resolution": "daily/hourly/monthly",
+    "best_for": ["agrometeorology", "site analysis", "quick demo"],
+    "access": "REST API",
+    "notes": "API 友好，适合课堂演示和站点尺度气象变量获取。"
+  },
+  {
+    "name": "Open-Meteo Historical Weather",
+    "provider": "Open-Meteo",
+    "variables": ["temperature", "precipitation", "wind", "humidity"],
+    "spatial_resolution": "source dependent",
+    "temporal_resolution": "hourly/daily",
+    "best_for": ["quick demo", "historical weather", "frontend demo"],
+    "access": "REST API",
+    "notes": "无需复杂认证，适合现场演示数据获取流程。"
+  },
+  {
+    "name": "NOAA NCEI Station Data",
+    "provider": "NOAA NCEI",
+    "variables": ["temperature", "precipitation", "wind", "station observations"],
+    "spatial_resolution": "station",
+    "temporal_resolution": "hourly/daily",
+    "best_for": ["station analysis", "quality control", "station to grid"],
+    "access": "NCEI API / web portal",
+    "notes": "适合站点观测、质控、站点到栅格插值。"
+  },
+  {
+    "name": "CHIRPS",
+    "provider": "UCSB Climate Hazards Center",
+    "variables": ["precipitation"],
+    "spatial_resolution": "0.05 degree",
+    "temporal_resolution": "daily/monthly",
+    "best_for": ["precipitation", "drought", "extreme rainfall"],
+    "access": "HTTP / Google Earth Engine",
+    "notes": "降水研究常用，适合干旱、极端降水和 SPI/SPEI 示例。"
+  },
+  {
+    "name": "CMA Tianqing / CMADaaS",
+    "provider": "China Meteorological Administration",
+    "variables": ["station observations", "radar", "forecast products"],
+    "spatial_resolution": "station/grid/product dependent",
+    "temporal_resolution": "product dependent",
+    "best_for": ["China meteorological operation", "station data", "operational products"],
+    "access": "authorized platform",
+    "notes": "适合中国业务数据，但通常需要账号和授权；本项目只生成合规访问建议。"
+  }
+]
+

@@ -1,0 +1,10 @@
+{"title": "想获取 NCDC 数据但地图加载失败，应该怎么批量下载？", "url": "sample://ncdc-download", "section": "免积分提问", "text": "NCDC 页面打不开或地图加载失败，希望找到可复现的下载方式。"}
+{"title": "天擎数据下载脚本如何写，接口参数总是报错", "url": "sample://tianqing-script", "section": "Python", "text": "希望用 Python 批量获取天擎平台数据，遇到鉴权和参数问题。"}
+{"title": "Cartopy 画中国区域降水空间分布图时边界和投影不对", "url": "sample://cartopy-map", "section": "Python", "text": "需要画降水栅格图、叠加 shp 边界，投影和色标不合适。"}
+{"title": "WRF 输出如何和站点观测做比较并订正偏差", "url": "sample://wrf-station-bias", "section": "数值模式", "text": "有 WRF 模式输出和站点观测，想计算偏差、RMSE，并进行简单订正。"}
+{"title": "站点降水数据怎么插值成规则格点数据", "url": "sample://station-to-grid", "section": "气候统计", "text": "手里只有站点日降水，想做区域格点降水场和极值统计。"}
+{"title": "降水数据偏态严重，做 Gamma 分布拟合和 SPI 时该怎么处理", "url": "sample://gamma-spi", "section": "农业气象", "text": "降水有大量零值和长尾分布，希望做 Gamma 拟合、标准化和 SPI。"}
+{"title": "CMIP6 多模式数据怎么选，历史和未来情景如何拼接", "url": "sample://cmip6-model-select", "section": "气候统计", "text": "不知道该选哪些模式，如何根据变量、分辨率、情景和历史表现筛选。"}
+{"title": "ERA5 和 GFS 哪个更适合作为短时预报订正的背景场", "url": "sample://era5-gfs-background", "section": "天气预报", "text": "需要先选模式数据，再用观测做订正或同化。"}
+{"title": "CMAQ 结果浓度偏小，如何诊断输入气象场和排放清单", "url": "sample://cmaq-low-conc", "section": "数值模式", "text": "模式输出异常，需要检查气象驱动、排放清单和后处理流程。"}
+{"title": "用 Python 计算逐月极端高温日数和多年趋势", "url": "sample://heat-extreme", "section": "Python", "text": "希望用站点或格点温度计算极端高温日数、年际变化和趋势图。"}
